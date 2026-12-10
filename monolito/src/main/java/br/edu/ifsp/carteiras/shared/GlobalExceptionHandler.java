@@ -1,5 +1,6 @@
 package br.edu.ifsp.carteiras.shared;
 
+import br.edu.ifsp.carteiras.cotacoes.client.ServicoCotacoesIndisponivelException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +26,20 @@ public class GlobalExceptionHandler {
                 request.getRequestURI()
         );
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    @ExceptionHandler(ServicoCotacoesIndisponivelException.class)
+    public ResponseEntity<ErrorResponse> handleServiceUnavailable(
+            ServicoCotacoesIndisponivelException ex,
+            HttpServletRequest request) {
+        ErrorResponse body = new ErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.SERVICE_UNAVAILABLE.value(),
+                "Servico de cotacoes indisponivel",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(body);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

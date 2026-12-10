@@ -1,7 +1,5 @@
 package br.edu.ifsp.carteiras.cotacoes.service;
 
-import br.edu.ifsp.carteiras.cotacoes.api.CotacaoResumoDto;
-import br.edu.ifsp.carteiras.cotacoes.api.CotacoesApi;
 import br.edu.ifsp.carteiras.cotacoes.dto.AtualizacaoCotacaoResponse;
 import br.edu.ifsp.carteiras.cotacoes.dto.CotacaoRequest;
 import br.edu.ifsp.carteiras.cotacoes.dto.CotacaoResponse;
@@ -9,7 +7,7 @@ import br.edu.ifsp.carteiras.cotacoes.entity.Cotacao;
 import br.edu.ifsp.carteiras.cotacoes.provider.CotacaoExternaResult;
 import br.edu.ifsp.carteiras.cotacoes.provider.ProvedorCotacao;
 import br.edu.ifsp.carteiras.cotacoes.repository.CotacaoRepository;
-import br.edu.ifsp.carteiras.shared.RecursoNaoEncontradoException;
+import br.edu.ifsp.carteiras.cotacoes.shared.RecursoNaoEncontradoException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,12 +20,11 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Camada de servico do modulo de Cotacoes (Arquitetura em Camadas).
- * Responsavel pelas regras de negocio (HU18-HU21), conversao DTO <-> Entidade
- * e implementacao da interface publica CotacoesApi.
+ * Camada de servico do microsservico autonomo de Cotacoes (Arquitetura em Camadas).
+ * Responsavel pelas regras de negocio (HU18-HU21) e conversao DTO <-> Entidade.
  */
 @Service
-public class CotacaoService implements CotacoesApi {
+public class CotacaoService {
 
     private final CotacaoRepository repository;
     private final List<ProvedorCotacao> provedores;
@@ -42,13 +39,6 @@ public class CotacaoService implements CotacoesApi {
                 .sorted(Comparator.comparingInt(ProvedorCotacao::getPrioridade))
                 .toList();
         this.limiteDesatualizacaoMinutos = limiteDesatualizacaoMinutos;
-    }
-
-    @Override
-    public Optional<CotacaoResumoDto> buscarCotacaoAtual(String ticker) {
-        String normalizado = normalizarTicker(ticker);
-        return repository.findTopByTickerOrderByDataReferenciaDescAtualizadaEmDesc(normalizado)
-                .map(this::toResumoDto);
     }
 
     public List<CotacaoResponse> listarUltimasCotacoes() {
@@ -188,18 +178,6 @@ public class CotacaoService implements CotacoesApi {
                 cotacao.getFonte(),
                 desatualizada,
                 aviso
-        );
-    }
-
-    private CotacaoResumoDto toResumoDto(Cotacao cotacao) {
-        return new CotacaoResumoDto(
-                cotacao.getTicker(),
-                cotacao.getPreco(),
-                cotacao.getMoeda(),
-                cotacao.getDataReferencia(),
-                cotacao.getAtualizadaEm(),
-                cotacao.getFonte(),
-                isDesatualizada(cotacao)
         );
     }
 

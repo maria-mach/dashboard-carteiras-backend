@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Documento de Design Técnico — Dashboard para Gestão de Performance de Carteiras de Investimentos</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.52;
+    color: #1f2937;
+    margin: 0;
+    padding: 0;
+  }
+  /* Capa */
+  .cover {
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 252mm;
+    text-align: center;
+    padding: 10mm 6mm;
+  }
+  .cover-inst {
+    font-size: 12pt;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    color: #0f172a;
+    text-transform: uppercase;
+  }
+  .cover-subinst {
+    font-size: 10pt;
+    color: #475569;
+    margin-top: 4px;
+  }
+  .cover-center {
+    margin: auto 0;
+  }
+  .cover-tag {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 9pt;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .cover-title {
+    font-size: 21pt;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+    margin: 0 0 12px 0;
+  }
+  .cover-subtitle {
+    font-size: 12pt;
+    color: #334155;
+    margin: 0 auto 24px auto;
+    max-width: 145mm;
+  }
+  .cover-team {
+    display: inline-block;
+    text-align: left;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px 22px;
+    margin-top: 12px;
+  }
+  .cover-team h4 {
+    margin: 0 0 8px 0;
+    font-size: 9.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #475569;
+    text-align: center;
+  }
+  .cover-team ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 10pt;
+  }
+  .cover-team li {
+    margin: 3px 0;
+  }
+  .cover-footer {
+    font-size: 10pt;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  /* Tipografia */
+  h1 {
+    font-size: 15pt;
+    font-weight: 800;
+    color: #0f172a;
+    border-bottom: 2px solid #1d4ed8;
+    padding-bottom: 4px;
+    margin: 18px 0 10px 0;
+    page-break-after: avoid;
+  }
+  h2 {
+    font-size: 11.8pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin: 14px 0 6px 0;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10.4pt;
+    font-weight: 700;
+    color: #334155;
+    margin: 10px 0 4px 0;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 8px 0;
+    text-align: justify;
+  }
+  ul, ol {
+    margin: 4px 0 10px 0;
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+  code {
+    font-family: "DejaVu Sans Mono", Consolas, monospace;
+    font-size: 8.6pt;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  pre {
+    font-family: "DejaVu Sans Mono", Consolas, monospace;
+    font-size: 8pt;
+    line-height: 1.4;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 6px 0 10px 0;
+    page-break-inside: avoid;
+  }
+
+  /* Tabelas */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px 0;
+    font-size: 8.8pt;
+    page-break-inside: auto;
+  }
+  tr {
+    page-break-inside: avoid;
+  }
+  th {
+    background: #1e3a8a;
+    color: #ffffff;
+    text-align: left;
+    padding: 6px 8px;
+    font-weight: 600;
+  }
+  td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 7.8pt;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-core { background: #dbeafe; color: #1d4ed8; }
+  .badge-supp { background: #dcfce7; color: #15803d; }
+  .badge-gen  { background: #f3e8ff; color: #7e22ce; }
+  .badge-impl { background: #dcfce7; color: #166534; }
+  .badge-dummy { background: #fef3c7; color: #92400e; }
+
+  /* Caixas de destaque */
+  .callout {
+    background: #eff6ff;
+    border-left: 4px solid #1d4ed8;
+    padding: 9px 12px;
+    border-radius: 0 6px 6px 0;
+    margin: 8px 0 12px 0;
+    page-break-inside: avoid;
+  }
+  .callout-warn {
+    background: #fffbeb;
+    border-left: 4px solid #d97706;
+  }
+  .callout-title {
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 3px;
+  }
+
+  /* Diagramas */
+  .diagram-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    padding: 10px;
+    margin: 10px 0 14px 0;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .diagram-caption {
+    font-size: 8.5pt;
+    color: #475569;
+    margin-top: 6px;
+    font-style: italic;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  .checklist {
+    list-style: none;
+    padding-left: 4px;
+  }
+  .checklist li::before {
+    content: "☑ ";
+    color: #15803d;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== CAPA ==================== -->
+<div class="cover">
+  <div>
+    <div class="cover-inst">Instituto Federal de São Paulo — IFSP</div>
+    <div class="cover-subinst">Campus Guarulhos • Projeto Final de APIs e Microsserviços</div>
+  </div>
+
+  <div class="cover-center">
+    <div class="cover-tag">Technical Design Document (TDD)</div>
+    <h1 class="cover-title" style="border:none; text-align:center;">
+      Dashboard para Gestão de Performance de Carteiras de Investimentos
+    </h1>
+    <p class="cover-subtitle" style="text-align:center;">
+      Arquitetura de Backend: DDD Estratégico, Design Interno, Monólito Modular, Extração do Microsserviço de Cotações e Análise Crítica (Postmortem)
+    </p>
+
+    <div class="cover-team">
+      <h4>Integrantes da Equipe</h4>
+      <ul>
+        <li>Ana Clara Barbosa dos Anjos — <code>GU3055477</code></li>
+        <li>Halan William da Costa Sousa — <code>GU3054071</code></li>
+        <li>Maria Eduarda Machado Silva — <code>GU3055469</code></li>
+        <li>Naiany Evelyn Lima Sobral — <code>GU3054845</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    Guarulhos — SP<br/>
+    2026
+  </div>
+</div>
+
+<!-- ==================== CAPÍTULO 1 ==================== -->
+<h1>1. DDD Estratégico e Mapeamento de Contextos</h1>
+
+<p>
+  O sistema <strong>Dashboard para Gestão de Performance de Carteiras de Investimentos</strong> tem como objetivo permitir que investidores pessoa física organizem múltiplas carteiras, registrem compras, vendas, aportes e proventos, acompanhem a rentabilidade nominal e real (deflacionada pelo IPCA), visualizem estimativas tributárias e mantenham cotações atualizadas de forma confiável. Com base nas 26 Histórias de Usuário levantadas (HU01 a HU26), o domínio foi particionado em cinco <em>Bounded Contexts</em> coesos.
+</p>
+
+<h2>1.1. Bounded Contexts e Classificação</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:18%;">Bounded Context</th>
+      <th style="width:13%;">Classificação</th>
+      <th style="width:45%;">Responsabilidades Principais</th>
+      <th style="width:24%;">Histórias Relacionadas</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Carteiras e Transações</strong><br/><code>carteiras</code></td>
+      <td><span class="badge badge-core">Core Domain</span></td>
+      <td>Gestão do ciclo de vida de múltiplas carteiras (criar, editar, encerrar), registro de compras, vendas, proventos, eventos societários e aportes em dinheiro, mantendo a posição consolidada por ativo.</td>
+      <td>HU01, HU02, HU03, HU04, HU05, HU06, HU07, HU09, HU26</td>
+    </tr>
+    <tr>
+      <td><strong>Performance e Análise</strong><br/><code>performance</code></td>
+      <td><span class="badge badge-core">Core Domain</span></td>
+      <td>Cálculo de preço médio, rentabilidade nominal e real (com IPCA), comparação entre carteiras e índices de mercado, indicadores do dashboard, gráficos, tabelas detalhadas e exportação (CSV/PDF).</td>
+      <td>HU03, HU08, HU10, HU11, HU12, HU13, HU14, HU17</td>
+    </tr>
+    <tr>
+      <td><strong>Cotações e Mercado</strong><br/><code>cotacoes</code></td>
+      <td><span class="badge badge-supp">Supporting</span></td>
+      <td>Atualização automática e sob demanda de cotações, armazenamento de histórico sem duplicidade, abstração de provedores externos (RNF1) com fallback e detecção de dados desatualizados.</td>
+      <td>HU18, HU19, HU20, HU21</td>
+    </tr>
+    <tr>
+      <td><strong>Tributação</strong><br/><code>tributacao</code></td>
+      <td><span class="badge badge-supp">Supporting</span></td>
+      <td>Estimativa de Imposto de Renda sobre operações de venda com lucro, controle de compensação de prejuízos e histórico tributário recalculado quando transações são corrigidas.</td>
+      <td>HU15, HU16</td>
+    </tr>
+    <tr>
+      <td><strong>Usuários e Segurança</strong><br/><code>usuarios</code></td>
+      <td><span class="badge badge-gen">Generic</span></td>
+      <td>Autenticação de investidores, controle de acesso para impedir visualização cruzada de carteiras e registro de auditoria de alterações sensíveis.</td>
+      <td>HU24, HU25</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>1.2. Context Map</h2>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 760 360" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:310px;">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+      </marker>
+    </defs>
+
+    <!-- Usuários (Generic) -->
+    <rect x="25" y="25" width="185" height="82" rx="10" fill="#faf5ff" stroke="#7e22ce" stroke-width="2"/>
+    <text x="117" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#581c87">Usuários e Segurança</text>
+    <text x="117" y="64" text-anchor="middle" font-size="9.5" fill="#7e22ce">[Generic Domain]</text>
+    <text x="117" y="82" text-anchor="middle" font-size="9" fill="#475569">Auth, Isolamento, Auditoria</text>
+
+    <!-- Carteiras (Core) -->
+    <rect x="285" y="25" width="205" height="90" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <text x="387" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Carteiras e Transações</text>
+    <text x="387" y="65" text-anchor="middle" font-size="9.5" fill="#1d4ed8">[Core Domain]</text>
+    <text x="387" y="83" text-anchor="middle" font-size="9" fill="#475569">Carteiras, Compras, Vendas,</text>
+    <text x="387" y="96" text-anchor="middle" font-size="9" fill="#475569">Aportes, Proventos e Posição</text>
+
+    <!-- Cotações (Supporting - Extraído) -->
+    <rect x="550" y="145" width="190" height="95" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="2.5" stroke-dasharray="6,3"/>
+    <text x="645" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Cotações e Mercado</text>
+    <text x="645" y="185" text-anchor="middle" font-size="9.5" fill="#15803d">[Supporting • EXTRAÍDO]</text>
+    <text x="645" y="203" text-anchor="middle" font-size="9" fill="#334155">Histórico, Staleness (HU21),</text>
+    <text x="645" y="216" text-anchor="middle" font-size="9" fill="#334155">Abstração APIs / Fallback</text>
+
+    <!-- Performance (Core) -->
+    <rect x="285" y="245" width="205" height="86" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <text x="387" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Performance e Análise</text>
+    <text x="387" y="285" text-anchor="middle" font-size="9.5" fill="#1d4ed8">[Core Domain]</text>
+    <text x="387" y="303" text-anchor="middle" font-size="9" fill="#475569">Rentabilidade Nominal/Real,</text>
+    <text x="387" y="316" text-anchor="middle" font-size="9" fill="#475569">Comparativos, Gráficos, CSV</text>
+
+    <!-- Tributação (Supporting) -->
+    <rect x="25" y="245" width="185" height="86" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+    <text x="117" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Tributação</text>
+    <text x="117" y="285" text-anchor="middle" font-size="9.5" fill="#15803d">[Supporting Domain]</text>
+    <text x="117" y="303" text-anchor="middle" font-size="9" fill="#475569">Estimativa de IR, Prejuízos</text>
+    <text x="117" y="316" text-anchor="middle" font-size="9" fill="#475569">e Histórico Tributário</text>
+
+    <!-- Relacionamentos -->
+    <!-- Usuários (U) -> Carteiras (D): Conformist -->
+    <line x1="210" y1="66" x2="282" y2="66" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <text x="246" y="56" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">U → D</text>
+    <text x="246" y="80" text-anchor="middle" font-size="8" fill="#475569">Conformist</text>
+
+    <!-- Carteiras (U) -> Performance (D): Customer/Supplier -->
+    <line x1="387" y1="115" x2="387" y2="242" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="315" y="158" width="144" height="36" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="387" y="172" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">U → D (Customer/Supplier)</text>
+    <text x="387" y="186" text-anchor="middle" font-size="8" fill="#475569">TransacaoRegistrada</text>
+
+    <!-- Carteiras (U) -> Tributação (D): Customer/Supplier -->
+    <line x1="305" y1="115" x2="145" y2="242" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect x="135" y="160" width="138" height="34" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="204" y="174" text-anchor="middle" font-size="8.5" font-weight="700" fill="#334155">U → D (Customer/Supplier)</text>
+    <text x="204" y="187" text-anchor="middle" font-size="8" fill="#475569">VendaRegistrada / Corrigida</text>
+
+    <!-- Cotações (U) -> Carteiras (D): OHS/PL + ACL -->
+    <path d="M 550 175 L 515 175 L 515 80 L 493 80" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="498" y="96" width="110" height="34" rx="4" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="553" y="110" text-anchor="middle" font-size="8.5" font-weight="700" fill="#14532d">OHS/PL → ACL</text>
+    <text x="553" y="123" text-anchor="middle" font-size="8" fill="#15803d">U (Cotações) → D</text>
+
+    <!-- Cotações (U) -> Performance (D): OHS/PL + ACL -->
+    <path d="M 550 212 L 515 212 L 515 288 L 493 288" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="500" y="250" width="110" height="32" rx="4" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="555" y="264" text-anchor="middle" font-size="8.5" font-weight="700" fill="#14532d">OHS/PL → ACL</text>
+    <text x="555" y="276" text-anchor="middle" font-size="8" fill="#15803d">CotacaoAtualizada</text>
+  </svg>
+  <div class="diagram-caption">Figura 1 — Context Map (DDD Estratégico) com direção Upstream (U) / Downstream (D), padrões de integração e eventos de domínio.</div>
+</div>
+
+<h2>1.3. Análise dos Relacionamentos e Independência de Equipes</h2>
+<ul>
+  <li><strong>Cotações (Upstream) → Carteiras e Performance (Downstream) — <em>Open Host Service / Published Language + Anticorruption Layer (ACL)</em>:</strong> Cotações expõe um contrato REST padronizado (<code>/api/cotacoes</code>) com linguagem publicada estável. Carteiras e Performance consomem esse contrato através de uma <strong>ACL</strong> (<code>CotacoesApi</code> / <code>CotacoesHttpClient</code>), impedindo que mudanças no modelo de cotações ou nas APIs externas de bolsa quebrem o domínio principal. As equipes podem trabalhar de forma totalmente independente.</li>
+  <li><strong>Carteiras (Upstream) → Performance e Tributação (Downstream) — <em>Customer/Supplier</em>:</strong> Quando uma compra, venda ou correção ocorre em Carteiras (eventos <code>TransacaoRegistrada</code>, <code>VendaRegistrada</code>, <code>TransacaoCorrigida</code>), Performance recalcula rentabilidade/preço médio e Tributação recalcula estimativas de IR. Há <strong>acoplamento funcional mais forte</strong> aqui, razão pela qual esses contextos permanecem juntos no monólito neste momento.</li>
+  <li><strong>Usuários (Upstream) → Demais Contextos (Downstream) — <em>Conformist</em>:</strong> Os demais contextos apenas adotam o identificador do investidor autenticado e o modelo de permissões definido por Usuários e Segurança, sem necessidade de tradução complexa.</li>
+</ul>
+
+<h2>1.4. Contexto Escolhido para Extração e Justificativa</h2>
+<div class="callout">
+  <div class="callout-title">Contexto Selecionado: Cotações e Mercado (<code>cotacoes-service</code>)</div>
+  <p style="margin-bottom:0;">
+    <strong>Justificativa:</strong> (1) <strong>Atende ao requisito de dependência obrigatória</strong>, pois o contexto de <em>Carteiras</em> depende diretamente de <em>Cotações</em> ao calcular a posição atualizada e a rentabilidade da carteira (<code>GET /api/carteiras/{id}/posicao</code>), permitindo demonstrar integração real ponta a ponta na Fase 5; (2) <strong>Requisito Não Funcional RNF1 / HU20</strong> exige abstração e isolamento das integrações com APIs externas de mercado, que possuem volatilidade, limites de taxa e necessidade de fallback; (3) <strong>Perfil de escala distinto</strong>: consultas e atualizações periódicas de cotações são compartilhadas por todos os investidores e possuem alta taxa de leitura, beneficiando-se de deploy, cache e escalabilidade independentes do restante do monólito.
+  </p>
+</div>
+
+<!-- ==================== CAPÍTULO 2 ==================== -->
+<h1 class="page-break">2. Design Interno do Contexto Extraído (Cotações)</h1>
+
+<h2>2.1. Escolha Arquitetural: Opção A — Arquitetura em Camadas</h2>
+<p>
+  Para o contexto <strong>Cotações e Mercado</strong>, a equipe escolheu a <strong>Opção A (Arquitetura em Camadas)</strong> combinada com uma interface de abstração de provedores externos (<code>ProvedorCotacao</code>).
+</p>
+<p>
+  <strong>Justificativa:</strong> O contexto de Cotações é um <em>Supporting Domain</em> cujo núcleo consiste em persistir séries históricas sem duplicidade (HU19), consultar o preço mais recente sinalizando desatualização por janela de tempo (HU21) e abstrair a coleta em fontes externas com fallback (HU18 e HU20). Ele não possui regras de negócio algorítmicas altamente complexas (como apuração tributária completa ou cálculo de TWR/MWR com eventos societários). Adotar <em>Clean Architecture</em> neste serviço adicionaria múltiplas camadas de abstração, mappers duplicados e complexidade estrutural desnecessária para a equipe. A Arquitetura em Camadas com <strong>uso estrito de DTOs</strong> entrega desacoplamento limpo entre a API HTTP e o banco de dados JPA, além de facilitar a manutenção e o entendimento por desenvolvedores menos experientes.
+</p>
+
+<h2>2.2. Diagrama da Estrutura Interna e Conversão DTO ↔ Entidade</h2>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 760 270" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:245px;">
+    <defs>
+      <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a"/>
+      </marker>
+    </defs>
+
+    <!-- Cliente HTTP -->
+    <rect x="12" y="88" width="95" height="64" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+    <text x="59" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Cliente REST</text>
+    <text x="59" y="130" text-anchor="middle" font-size="8.5" fill="#475569">Monólito / Swagger</text>
+
+    <!-- Controller -->
+    <rect x="140" y="75" width="138" height="90" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="209" y="96" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">Controller</text>
+    <text x="209" y="112" text-anchor="middle" font-size="9" fill="#1d4ed8">CotacaoController</text>
+    <line x1="150" y1="120" x2="268" y2="120" stroke="#bfdbfe"/>
+    <text x="209" y="135" text-anchor="middle" font-size="8" fill="#334155">Valida @Valid DTOs</text>
+    <text x="209" y="148" text-anchor="middle" font-size="8" fill="#334155">Nunca expõe @Entity</text>
+
+    <!-- Service -->
+    <rect x="318" y="55" width="185" height="130" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+    <text x="410" y="76" text-anchor="middle" font-size="10.5" font-weight="700" fill="#854d0e">Service (Regras + Mapper)</text>
+    <text x="410" y="92" text-anchor="middle" font-size="9" fill="#a16207">CotacaoService</text>
+    <line x1="328" y1="100" x2="493" y2="100" stroke="#fde047"/>
+    <text x="410" y="115" text-anchor="middle" font-size="8" fill="#334155">• Conversão DTO ↔ Entidade JPA</text>
+    <text x="410" y="129" text-anchor="middle" font-size="8" fill="#334155">• Regra sem duplicidade (HU19)</text>
+    <text x="410" y="143" text-anchor="middle" font-size="8" fill="#334155">• Cálculo desatualizada (HU21)</text>
+    <text x="410" y="157" text-anchor="middle" font-size="8" fill="#334155">• Orquestra Fallback (HU20)</text>
+
+    <!-- Repository -->
+    <rect x="545" y="20" width="195" height="78" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="2"/>
+    <text x="642" y="40" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14532d">Repository + JPA</text>
+    <text x="642" y="56" text-anchor="middle" font-size="9" fill="#15803d">CotacaoRepository</text>
+    <text x="642" y="72" text-anchor="middle" font-size="8" fill="#334155">Entidade @Entity Cotacao</text>
+    <text x="642" y="85" text-anchor="middle" font-size="8" fill="#334155">Banco H2 (cotacoesdb)</text>
+
+    <!-- Provider -->
+    <rect x="545" y="138" width="195" height="108" rx="8" fill="#faf5ff" stroke="#7e22ce" stroke-width="2"/>
+    <text x="642" y="158" text-anchor="middle" font-size="10.5" font-weight="700" fill="#581c87">Provider (RNF1 / HU20)</text>
+    <text x="642" y="174" text-anchor="middle" font-size="9" fill="#7e22ce">«interface» ProvedorCotacao</text>
+    <line x1="555" y1="182" x2="730" y2="182" stroke="#e9d5ff"/>
+    <text x="642" y="198" text-anchor="middle" font-size="8" fill="#334155">1. ProvedorPrimarioSimulado</text>
+    <text x="642" y="213" text-anchor="middle" font-size="8" fill="#334155">2. ProvedorSecundarioFallback</text>
+    <text x="642" y="230" text-anchor="middle" font-size="7.8" fill="#6b21a8">(Troca de API externa sem impacto)</text>
+
+    <!-- Setas -->
+    <line x1="107" y1="120" x2="137" y2="120" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr2)"/>
+    <text x="122" y="112" text-anchor="middle" font-size="7.8" fill="#1e3a8a">JSON</text>
+
+    <line x1="278" y1="120" x2="315" y2="120" stroke="#1e3a8a" stroke-width="1.6" marker-end="url(#arr2)"/>
+    <text x="296" y="112" text-anchor="middle" font-size="7.8" font-weight="700" fill="#1e3a8a">DTOs</text>
+
+    <line x1="503" y1="92" x2="542" y2="62" stroke="#15803d" stroke-width="1.6" marker-end="url(#arr2)"/>
+    <text x="522" y="60" text-anchor="middle" font-size="7.8" font-weight="700" fill="#15803d">Entity</text>
+
+    <line x1="503" y1="145" x2="542" y2="178" stroke="#7e22ce" stroke-width="1.6" marker-end="url(#arr2)"/>
+    <text x="522" y="182" text-anchor="middle" font-size="7.8" font-weight="700" fill="#7e22ce">Result</text>
+
+    <!-- Nota de Fronteira DTO -->
+    <rect x="140" y="205" width="363" height="40" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4,2"/>
+    <text x="321" y="222" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">Onde ocorre a conversão DTO ↔ Entidade:</text>
+    <text x="321" y="236" text-anchor="middle" font-size="8" fill="#334155">Exclusivamente em CotacaoService (métodos toResponse e registrarOuSubstituir).</text>
+  </svg>
+  <div class="diagram-caption">Figura 2 — Arquitetura em Camadas do módulo/serviço de Cotações, destacando o isolamento de Entidades JPA e a abstração de provedores.</div>
+</div>
+
+<h2>2.3. Contrato da API (API First)</h2>
+<p>
+  O contrato abaixo foi definido antes da implementação e preservado integralmente tanto no Monólito Modular (Fase 4) quanto no Microsserviço <code>cotacoes-service</code> (Fase 5):
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:9%;">Verbo</th>
+      <th style="width:29%;">Endpoint</th>
+      <th style="width:16%;">Status HTTP</th>
+      <th style="width:46%;">Descrição</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/api/cotacoes</code></td>
+      <td><code>200 OK</code></td>
+      <td>Lista a cotação mais recente de cada ativo cadastrado.</td>
+    </tr>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/api/cotacoes/{ticker}</code></td>
+      <td><code>200 OK</code> / <code>404</code></td>
+      <td>Retorna a cotação atual do ativo com flag <code>desatualizada</code> e aviso (HU21).</td>
+    </tr>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/api/cotacoes/{ticker}/historico</code></td>
+      <td><code>200 OK</code> / <code>404</code></td>
+      <td>Retorna a série histórica do ativo (filtros opcionais <code>inicio</code> e <code>fim</code> — HU19).</td>
+    </tr>
+    <tr>
+      <td><code>POST</code></td>
+      <td><code>/api/cotacoes</code></td>
+      <td><code>201 Created</code> / <code>400</code></td>
+      <td>Registra ou substitui cotação para <code>(ticker, dataReferencia)</code> sem duplicidade.</td>
+    </tr>
+    <tr>
+      <td><code>POST</code></td>
+      <td><code>/api/cotacoes/{ticker}/atualizar</code></td>
+      <td><code>200 OK</code> / <code>404</code></td>
+      <td>Dispara atualização sob demanda via provedor primário ou fallback (HU18/HU20).</td>
+    </tr>
+    <tr>
+      <td><code>DELETE</code></td>
+      <td><code>/api/cotacoes/{ticker}</code></td>
+      <td><code>204 No Content</code> / <code>404</code></td>
+      <td>Remove o histórico de cotações de um ticker.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="page-break">Exemplos de Payloads JSON (DTOs)</h3>
+<p><strong>Entrada — <code>POST /api/cotacoes</code> (<code>CotacaoRequest</code>):</strong></p>
+<pre>{
+  "ticker": "PETR4",
+  "preco": 39.15,
+  "moeda": "BRL",
+  "dataReferencia": "2026-12-10",
+  "fonte": "MANUAL"
+}</pre>
+
+<p><strong>Saída — <code>GET /api/cotacoes/PETR4</code> (<code>CotacaoResponse</code>):</strong></p>
+<pre>{
+  "id": 3,
+  "ticker": "PETR4",
+  "preco": 38.90,
+  "moeda": "BRL",
+  "dataReferencia": "2026-12-10",
+  "atualizadaEm": "2026-12-10T20:08:37.301487",
+  "fonte": "PROVEDOR_PRIMARIO_B3_SIMULADO",
+  "desatualizada": false,
+  "aviso": null
+}</pre>
+
+<p><strong>Saída — <code>POST /api/cotacoes/WEGE3/atualizar</code> (<code>AtualizacaoCotacaoResponse</code> — Fallback):</strong></p>
+<pre>{
+  "atualizadaComSucesso": true,
+  "usouFallback": true,
+  "mensagem": "Cotacao atualizada utilizando provedor alternativo (fallback): PROVEDOR_SECUNDARIO_FALLBACK",
+  "cotacao": {
+    "id": 9,
+    "ticker": "WEGE3",
+    "preco": 54.20,
+    "moeda": "BRL",
+    "dataReferencia": "2026-12-10",
+    "atualizadaEm": "2026-12-10T20:13:39.167195",
+    "fonte": "PROVEDOR_SECUNDARIO_FALLBACK",
+    "desatualizada": false,
+    "aviso": null
+  }
+}</pre>
+
+<!-- ==================== CAPÍTULO 3 ==================== -->
+<h1 class="page-break">3. Monólito Modular e Plano de Extração</h1>
+
+<h2>3.1. Estrutura de Pacotes do Monólito e Regras de Fronteira</h2>
+<p>
+  Antes da extração física (tag <code>monolito-modular</code>), todos os cinco Bounded Contexts foram organizados em pacotes de primeiro nível sob <code>br.edu.ifsp.carteiras</code>:
+</p>
+
+<pre>br.edu.ifsp.carteiras
+├── carteiras/      (Core — Implementado: Carteira, Transacao, CarteiraService consome CotacoesApi)
+├── cotacoes/       (Supporting — Implementado: api/CotacoesApi, controller, service, repository, provider)
+├── performance/    (Core — Dummy: controller, dto)
+├── tributacao/     (Supporting — Dummy: controller, dto)
+├── usuarios/       (Generic — Dummy: controller, dto)
+└── shared/         (Tratamento global de erros REST: GlobalExceptionHandler, ErrorResponse)</pre>
+
+<div class="callout">
+  <div class="callout-title">Regras de Fronteira Aplicadas no Monólito Modular</div>
+  <ol style="margin-bottom:0;">
+    <li><strong>Comunicação exclusiva por interface pública:</strong> o módulo <code>carteiras</code> só conversa com <code>cotacoes</code> por meio da interface <code>cotacoes.api.CotacoesApi</code> e do DTO público <code>CotacaoResumoDto</code>.</li>
+    <li><strong>Isolamento de persistência:</strong> nenhum módulo acessa <code>Repository</code>, <code>Service</code> interno ou <code>@Entity</code> de outro módulo.</li>
+    <li><strong>Zero relacionamentos JPA entre módulos:</strong> a entidade <code>Transacao</code> (em <code>carteiras</code>) referencia o ativo apenas pelo identificador textual <code>String ticker</code> — não existe <code>@ManyToOne</code> apontando para <code>Cotacao</code>.</li>
+  </ol>
+</div>
+
+<h2>3.2. Tabela de Endpoints do Monólito (Implementados vs. Dummy)</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:15%;">Módulo</th>
+      <th style="width:10%;">Verbo</th>
+      <th style="width:37%;">Endpoint</th>
+      <th style="width:16%;">Situação</th>
+      <th style="width:22%;">Observação</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>cotacoes</code></td>
+      <td><code>GET/POST/DELETE</code></td>
+      <td><code>/api/cotacoes/**</code> (6 endpoints)</td>
+      <td><span class="badge badge-impl">Implementado</span></td>
+      <td>Migrado para <code>cotacoes-service</code> na Fase 5</td>
+    </tr>
+    <tr>
+      <td><code>carteiras</code></td>
+      <td><code>GET</code></td>
+      <td><code>/api/carteiras</code></td>
+      <td><span class="badge badge-impl">Implementado</span></td>
+      <td>Lista carteiras (H2)</td>
+    </tr>
+    <tr>
+      <td><code>carteiras</code></td>
+      <td><code>POST</code></td>
+      <td><code>/api/carteiras</code></td>
+      <td><span class="badge badge-impl">Implementado</span></td>
+      <td>Cria carteira (HU01)</td>
+    </tr>
+    <tr>
+      <td><code>carteiras</code></td>
+      <td><code>PATCH</code></td>
+      <td><code>/api/carteiras/{id}/encerrar</code></td>
+      <td><span class="badge badge-impl">Implementado</span></td>
+      <td>Encerra carteira (HU02)</td>
+    </tr>
+    <tr>
+      <td><code>carteiras</code></td>
+      <td><code>POST</code></td>
+      <td><code>/api/carteiras/{id}/compras</code></td>
+      <td><span class="badge badge-impl">Implementado</span></td>
+      <td>Registra compra (HU04)</td>
+    </tr>
+    <tr>
+      <td><code>carteiras</code></td>
+      <td><code>GET</code></td>
+      <td><code>/api/carteiras/{id}/posicao</code></td>
+      <td><span class="badge badge-impl">Implementado</span></td>
+      <td>Fluxo de integração com <code>CotacoesApi</code></td>
+    </tr>
+    <tr>
+      <td><code>performance</code></td>
+      <td><code>GET</code></td>
+      <td><code>/api/performance/carteiras/{id}/rentabilidade-real</code></td>
+      <td><span class="badge badge-dummy">Dummy</span></td>
+      <td>Retorna IPCA e rentabilidade real ilustrativos</td>
+    </tr>
+    <tr>
+      <td><code>tributacao</code></td>
+      <td><code>GET</code></td>
+      <td><code>/api/tributacao/carteiras/{id}/estimativa</code></td>
+      <td><span class="badge badge-dummy">Dummy</span></td>
+      <td>Retorna estimativa de IR ilustrativa (HU15)</td>
+    </tr>
+    <tr>
+      <td><code>usuarios</code></td>
+      <td><code>GET</code></td>
+      <td><code>/api/usuarios/me</code></td>
+      <td><span class="badge badge-dummy">Dummy</span></td>
+      <td>Retorna investidor autenticado simulado</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>3.3. Roteiro Ordenado de Extração (Checklist Executado)</h2>
+<ul class="checklist">
+  <li><strong>Passo 1 — Congelar fronteira (Tag Git):</strong> validar todos os testes no Monólito Modular e criar a tag <code>monolito-modular</code> no Git.</li>
+  <li><strong>Passo 2 — Criar novo projeto Spring Boot:</strong> inicializar <code>cotacoes-service/</code> na porta <code>8081</code> com banco H2 isolado (<code>jdbc:h2:mem:cotacoesdb</code>).</li>
+  <li><strong>Passo 3 — Migrar código do contexto:</strong> mover <code>controller</code>, <code>service</code>, <code>repository</code>, <code>entity</code>, <code>dto</code>, <code>provider</code> e <code>config</code> do pacote <code>cotacoes</code> para o novo projeto, mantendo o contrato REST da Fase 2.</li>
+  <li><strong>Passo 4 — Remover código migrado do monólito:</strong> apagar os pacotes internos de <code>cotacoes</code> no monólito, mantendo apenas a interface pública <code>cotacoes.api.CotacoesApi</code> e o DTO <code>CotacaoResumoDto</code>.</li>
+  <li><strong>Passo 5 — Implementar a ACL / Cliente HTTP no monólito:</strong> criar <code>CotacoesHttpClient</code> (usando Spring <code>RestClient</code>) implementando <code>CotacoesApi</code>, traduzindo o JSON externo (<code>CotacaoExternaResponse</code>) para o modelo interno (<code>CotacaoResumoDto</code>) e configurando a URL em <code>app.cotacoes-service.url=http://localhost:8081</code>.</li>
+  <li><strong>Passo 6 — Tratar erros de rede na fronteira:</strong> mapear <code>ServicoCotacoesIndisponivelException</code> no <code>GlobalExceptionHandler</code> para devolver HTTP <code>503 Service Unavailable</code>.</li>
+  <li><strong>Passo 7 — Validar integração ponta a ponta:</strong> subir os dois serviços simultaneamente, executar o fluxo completo (criar carteira → comprar ativo → atualizar cotação via fallback → consultar posição) e executar o teste de falha desligando o microsserviço.</li>
+</ul>
+
+<h2>3.4. Arquitetura da Solução Final (Monólito + Microsserviço + ACL)</h2>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 760 265" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-height:240px;">
+    <defs>
+      <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+      </marker>
+    </defs>
+
+    <!-- Cliente -->
+    <rect x="10" y="95" width="84" height="60" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+    <text x="52" y="121" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Cliente</text>
+    <text x="52" y="136" text-anchor="middle" font-size="8" fill="#475569">curl / Swagger</text>
+
+    <!-- Box Monólito -->
+    <rect x="122" y="18" width="278" height="232" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="261" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">Monólito Modular (:8080)</text>
+
+    <!-- Carteiras -->
+    <rect x="138" y="52" width="128" height="68" rx="6" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+    <text x="202" y="72" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">Módulo Carteiras</text>
+    <text x="202" y="88" text-anchor="middle" font-size="8" fill="#334155">CarteiraController</text>
+    <text x="202" y="101" text-anchor="middle" font-size="8" fill="#334155">CarteiraService</text>
+
+    <!-- Módulos Dummy -->
+    <rect x="138" y="132" width="128" height="46" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2" stroke-dasharray="4,2"/>
+    <text x="202" y="150" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400e">Módulos Dummy</text>
+    <text x="202" y="164" text-anchor="middle" font-size="7.6" fill="#78350f">Performance • Tribut. • Usuários</text>
+
+    <!-- DB Monólito -->
+    <rect x="138" y="190" width="128" height="44" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+    <text x="202" y="209" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">H2: carteirasdb</text>
+    <text x="202" y="223" text-anchor="middle" font-size="7.6" fill="#334155">carteiras, transacoes</text>
+
+    <!-- ACL -->
+    <rect x="282" y="52" width="104" height="110" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+    <text x="334" y="72" text-anchor="middle" font-size="9" font-weight="700" fill="#92400e">ACL / Client</text>
+    <text x="334" y="88" text-anchor="middle" font-size="7.8" fill="#78350f">«interface»</text>
+    <text x="334" y="100" text-anchor="middle" font-size="8" font-weight="700" fill="#0f172a">CotacoesApi</text>
+    <line x1="290" y1="108" x2="378" y2="108" stroke="#fcd34d"/>
+    <text x="334" y="123" text-anchor="middle" font-size="7.8" fill="#78350f">CotacoesHttpClient</text>
+    <text x="334" y="137" text-anchor="middle" font-size="7.6" fill="#92400e">(Spring RestClient)</text>
+    <text x="334" y="151" text-anchor="middle" font-size="7.4" fill="#78350f">Traduz JSON → DTO</text>
+
+    <!-- Box Microsserviço -->
+    <rect x="498" y="18" width="250" height="232" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="2.2"/>
+    <text x="623" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14532d">cotacoes-service (:8081)</text>
+
+    <rect x="518" y="54" width="210" height="58" rx="6" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+    <text x="623" y="73" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">CotacaoController → CotacaoService</text>
+    <text x="623" y="88" text-anchor="middle" font-size="8" fill="#334155">GET /api/cotacoes/{ticker}</text>
+    <text x="623" y="101" text-anchor="middle" font-size="8" fill="#334155">POST /api/cotacoes/{ticker}/atualizar</text>
+
+    <rect x="518" y="126" width="210" height="48" rx="6" fill="#faf5ff" stroke="#7e22ce" stroke-width="1.4"/>
+    <text x="623" y="145" text-anchor="middle" font-size="8.5" font-weight="700" fill="#581c87">Abstração de Provedores (RNF1)</text>
+    <text x="623" y="160" text-anchor="middle" font-size="7.8" fill="#6b21a8">Primário Simulado + Fallback</text>
+
+    <rect x="518" y="190" width="210" height="44" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+    <text x="623" y="209" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">H2: cotacoesdb (Isolado)</text>
+    <text x="623" y="223" text-anchor="middle" font-size="7.6" fill="#334155">tabela cotacoes (uk_ticker_data)</text>
+
+    <!-- Setas -->
+    <line x1="94" y1="125" x2="120" y2="125" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arr3)"/>
+    <line x1="266" y1="86" x2="280" y2="86" stroke="#0f172a" stroke-width="1.5" marker-end="url(#arr3)"/>
+    <line x1="386" y1="86" x2="495" y2="86" stroke="#15803d" stroke-width="2" marker-end="url(#arr3)"/>
+    <rect x="408" y="64" width="80" height="36" rx="4" fill="#ffffff" stroke="#86efac"/>
+    <text x="448" y="79" text-anchor="middle" font-size="8" font-weight="700" fill="#14532d">REST / HTTP</text>
+    <text x="448" y="92" text-anchor="middle" font-size="7.5" fill="#15803d">Síncrono (JSON)</text>
+  </svg>
+  <div class="diagram-caption">Figura 3 — Arquitetura distribuída final: comunicação REST síncrona via Spring RestClient protegida por Camada Anticorrupção (ACL) e bancos isolados.</div>
+</div>
+
+<p>
+  <strong>Integração escolhida:</strong> REST síncrono via <code>RestClient</code> (nativo no Spring Boot 3.4, sem exigir dependências adicionais do Spring Cloud). Como a consulta de posição da carteira exige o preço mais recente para resposta imediata na tela do dashboard, o padrão síncrono é o mais direto nesta primeira extração; a <strong>ACL</strong> reside em <code>monolito/.../cotacoes/client/CotacoesHttpClient</code>, garantindo que <code>CarteiraService</code> não tenha sofrido nenhuma alteração de regra de negócio após a extração.
+</p>
+
+<!-- ==================== CAPÍTULO 4 ==================== -->
+<h1 class="page-break">4. Análise Crítica (Postmortem)</h1>
+
+<p>
+  A extração do módulo de Cotações para o microsserviço <code>cotacoes-service</code> funcionou ponta a ponta, comprovando na prática o valor de ter estruturado o Monólito Modular com fronteiras claras. Entretanto, a transição de chamadas locais em memória para chamadas distribuídas em rede introduziu novos modos de falha e complexidade operacional. Abaixo, analisamos criticamente os cinco desafios fundamentais observados e como eles seriam resolvidos em produção.
+</p>
+
+<h2>4.1. Problema dos Dados Compartilhados</h2>
+<p>
+  <strong>Estado atual:</strong> Cada aplicação sobe com sua própria instância isolada de banco H2 em memória (<code>jdbc:h2:mem:carteirasdb</code> no monólito e <code>jdbc:h2:mem:cotacoesdb</code> no <code>cotacoes-service</code>). Optamos propositalmente por <strong>não</strong> usar um banco compartilhado (<em>Shared Database</em>).
+</p>
+<p>
+  <strong>Por que Shared Database é um antipadrão:</strong> Se ambos os serviços compartilhassem o mesmo banco ou fizessem <code>JOIN</code> entre <code>transacoes</code> e <code>cotacoes</code>, haveria acoplamento invisível em nível de esquema: uma alteração de coluna em <code>cotacoes</code> quebraria o monólito em tempo de execução, impedindo deploys independentes, disputando conexões/locks e anulando o principal benefício dos microsserviços.
+</p>
+<p>
+  <strong>Em produção:</strong> Adotaríamos o padrão <em>Database per Service</em> com instâncias ou bancos PostgreSQL separados (com credenciais exclusivas por serviço), migrações versionadas via Flyway/Liquibase independentes e, para o <code>cotacoes-service</code>, uma camada de cache em Redis (TTL configurável) ou extensão TimescaleDB para séries históricas de grande volume.
+</p>
+
+<h2>4.2. Problema da Consistência de Dados</h2>
+<p>
+  <strong>Fragilidade identificada:</strong> No Monólito Modular, uma operação que envolvesse múltiplos módulos podia ser protegida por <code>@Transactional</code> em uma única transação ACID. No cenário distribuído, se o monólito salva uma compra em seu banco e, em seguida, tenta disparar uma atualização ou consulta no <code>cotacoes-service</code> que falha por erro de rede, não existe rollback distribuído automático — o sistema pode exibir posições incompletas ou divergir temporariamente.
+</p>
+<p>
+  <strong>Como resolver em produção (Consistência Eventual):</strong>
+</p>
+<ul>
+  <li><strong>Para escrita com efeitos entre serviços:</strong> aplicar o padrão <em>Transactional Outbox</em> + broker de mensageria (Kafka ou RabbitMQ). O monólito grava a transação e o evento (<code>AtivoAdicionadoNaCarteira</code>) atomicamente na mesma transação local; um relay publica o evento no broker e o <code>cotacoes-service</code> garante o monitoramento daquele ticker de forma assíncrona e idempotente.</li>
+  <li><strong>Para leitura resiliente de cotações:</strong> o <code>cotacoes-service</code> publica eventos <code>CotacaoAtualizada</code> em um tópico; o monólito mantém uma projeção local (cache/read-model com a última cotação conhecida e timestamp), aceitando <strong>consistência eventual</strong> de alguns segundos ou minutos — o que é totalmente coerente com a própria HU21 (exibir data/hora da última atualização e aviso de staleness).</li>
+</ul>
+
+<h2>4.3. Problema do Acoplamento Síncrono (Experimento Real)</h2>
+<p>
+  Para medir o impacto real do acoplamento síncrono, desligamos o processo <code>cotacoes-service</code> (porta <code>8081</code>) e executamos <code>GET http://localhost:8080/api/carteiras/1/posicao</code> no monólito.
+</p>
+
+<div class="callout callout-warn">
+  <div class="callout-title">Evidência Empírica Coletada no Experimento (<code>cotacoes-service</code> desligado)</div>
+  <ul style="margin-bottom:4px;">
+    <li><strong>Status HTTP retornado pelo Monólito:</strong> <code>503 Service Unavailable</code></li>
+    <li><strong>Tempo de resposta observado:</strong> <code>32,2 ms</code> (falha rápida em <code>localhost</code> devido a <code>Connection refused</code> imediato pelo kernel Linux; em rede real com firewall/drop de pacotes ou sobrecarga no serviço destino, a thread ficaria bloqueada até o esgotamento do timeout TCP/HTTP).</li>
+    <li><strong>Corpo JSON devolvido ao cliente:</strong></li>
+  </ul>
+  <pre style="margin-bottom:0;">{
+  "timestamp": "2026-12-10T20:13:40.637472105",
+  "status": 503,
+  "erro": "Servico de cotacoes indisponivel",
+  "mensagem": "Microsservico cotacoes-service indisponivel em http://localhost:8081 ao consultar o ticker PETR4: I/O error on GET request for \"http://localhost:8081/api/cotacoes/PETR4\": null",
+  "caminho": "/api/carteiras/1/posicao"
+}</pre>
+</div>
+
+<p>
+  <strong>Análise de impacto:</strong> A comunicação HTTP síncrona acopla diretamente a disponibilidade da consulta de carteiras à disponibilidade do <code>cotacoes-service</code>. Além disso, como cada ativo da carteira dispara uma chamada HTTP síncrona (efeito N+1 de rede), uma lentidão no serviço de cotações bloqueia threads do pool do Tomcat no monólito, podendo causar falha em cascata (<em>cascading failure</em>).
+</p>
+<p>
+  <strong>Proposta de resiliência para o nosso sistema:</strong>
+</p>
+<ol>
+  <li><strong>Endpoint em lote (batch):</strong> expor <code>GET /api/cotacoes?tickers=PETR4,MXRF11</code> para reduzir N chamadas HTTP para apenas 1 por carteira.</li>
+  <li><strong>Timeouts explícitos + Resilience4j:</strong> configurar <code>connectTimeout</code> (ex.: 1s), <code>readTimeout</code> (ex.: 2s), <strong>Circuit Breaker</strong> (abre o circuito após taxa de falhas > 50%, evitando empilhar threads bloqueadas) e <strong>Retry com backoff exponencial</strong> apenas para falhas transitórias idempotentes.</li>
+  <li><strong>Fallback gracioso alinhado à HU21:</strong> quando o Circuit Breaker abrir ou o serviço estiver fora, o <code>CotacoesHttpClient</code> devolve a última cotação em cache local (Redis/Caffeine) marcada com <code>desatualizada: true</code>, permitindo que o investidor continue vendo sua carteira com o aviso transparente de dados antigos em vez de receber erro 503.</li>
+</ol>
+
+<h2>4.4. Problema da Localização dos Serviços (Service Discovery)</h2>
+<p>
+  <strong>Situação atual:</strong> O monólito encontra o microsserviço por um endereço estático em <code>application.properties</code> (<code>app.cotacoes-service.url=http://localhost:8081</code>). Se o <code>cotacoes-service</code> mudar de IP/porta ou se precisarmos subir <strong>três instâncias</strong> dele para suportar pico de acesso no pregão da B3, a configuração estática quebra ou envia 100% do tráfego para apenas uma instância.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:20%;">Critério</th>
+      <th style="width:40%;">Client-Side Service Discovery<br/>(ex.: Spring Cloud Netflix Eureka)</th>
+      <th style="width:40%;">Server-Side Service Discovery<br/>(ex.: DNS do Docker Compose / Kubernetes)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Como funciona</strong></td>
+      <td>Cada instância se registra no servidor Eureka; o monólito consulta o registro e escolhe a instância usando um balanceador local (Spring Cloud LoadBalancer).</td>
+      <td>O orquestrador (Docker/Kubernetes) mantém um nome DNS estável (ex.: <code>http://cotacoes-service:8081</code>) e distribui o tráfego automaticamente entre as réplicas saudáveis.</td>
+    </tr>
+    <tr>
+      <td><strong>Acoplamento no código</strong></td>
+      <td>Alto: exige dependências Spring Cloud, servidor Eureka extra para operar e manter.</td>
+      <td>Baixo: o código continua usando <code>RestClient</code> padrão apontando para um hostname DNS via variável de ambiente.</td>
+    </tr>
+    <tr>
+      <td><strong>Health Check e Escala</strong></td>
+      <td>Baseado em heartbeats do cliente; pode sofrer atrasos de propagação de cache local.</td>
+      <td>Nativo na infraestrutura (<code>readinessProbe</code> / <code>livenessProbe</code> do Kubernetes removem instâncias com falha automaticamente).</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  <strong>Escolha para o nosso sistema:</strong> Adotaríamos <strong>Server-Side Service Discovery</strong> via Docker Compose (em desenvolvimento/homologação) e <strong>Kubernetes Service + DNS interno</strong> (em produção). Dessa forma, o monólito simplesmente configura <code>APP_COTACOES_SERVICE_URL=http://cotacoes-service:8081</code> sem adicionar bibliotecas extras ao código Java, enquanto o Kubernetes gerencia o balanceamento entre as 3 réplicas de forma transparente.
+</p>
+
+<h2>4.5. Reflexão sobre Complexidade</h2>
+<p>
+  <strong>Benefícios vs. Dificuldades no porte atual:</strong> Para o estágio atual de MVP (equipe acadêmica de 4 integrantes, baixo volume de tráfego e regras ainda em consolidação), a extração física trouxe <strong>mais dificuldades do que benefícios imediatos</strong>: passamos a ter dois projetos Maven para compilar, dois servidores para subir, logs separados para depurar, latência de rede e novos cenários de erro (HTTP 503) que simplesmente não existiam no Monólito Modular. Na prática, o <strong>Monólito Modular da Fase 4</strong> já entregava organização de domínio e baixo acoplamento com custo operacional muito menor — sendo o ponto de partida ideal até que o volume de cotações ou o crescimento do time realmente justifique a separação física.
+</p>
+<p>
+  <strong>O que os endpoints Dummy deixaram de mostrar:</strong> Como <em>Performance</em>, <em>Tributação</em> e <em>Usuários</em> permaneceram como endpoints dummy, o protótipo ocultou custos pesados de uma extração real em produção, tais como: (1) <strong>propagação de autenticação/autorização (JWT/OAuth2)</strong> entre serviços; (2) <strong>observabilidade distribuída</strong> (<em>correlation ID</em>, OpenTelemetry/Jaeger para rastrear requisições entre serviços e agregação centralizada de logs); (3) <strong>versionamento de contratos e testes de contrato</strong> (Pact/Spring Cloud Contract) para evoluir APIs sem quebrar múltiplos consumidores (<em>Carteiras</em> e <em>Performance</em>); e (4) <strong>pipelines de CI/CD, migrações de banco sem downtime e gestão de segredos</strong> duplicados por microsserviço.
+</p>
+
+<!-- ==================== CAPÍTULO 5 ==================== -->
+<h1>5. Repositório e Guia Rápido de Execução</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:28%;">Item</th>
+      <th style="width:72%;">Valor</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Link do Repositório</strong></td>
+      <td><code>https://github.com/&lt;usuario-ou-org&gt;/dashboard-carteiras-backend</code> <em>(inserir URL após o push para o GitHub)</em></td>
+    </tr>
+    <tr>
+      <td><strong>Branch de Entrega</strong></td>
+      <td><code>projeto-final</code></td>
+    </tr>
+    <tr>
+      <td><strong>Tag Antes da Extração</strong></td>
+      <td><code>monolito-modular</code></td>
+    </tr>
+    <tr>
+      <td><strong>Pastas do Repositório</strong></td>
+      <td><code>monolito/</code> (porta <code>8080</code>) e <code>cotacoes-service/</code> (porta <code>8081</code>)</td>
+    </tr>
+    <tr>
+      <td><strong>Interfaces Swagger UI</strong></td>
+      <td><code>http://localhost:8080/swagger-ui.html</code> e <code>http://localhost:8081/swagger-ui.html</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+  <strong>Como executar em 2 comandos (Java 21 + Maven, sem instalar banco de dados):</strong>
+</p>
+<pre># Terminal 1 — Subir o microsserviço de Cotações (porta 8081)
+mvn -f cotacoes-service/pom.xml spring-boot:run
+
+# Terminal 2 — Subir o Monólito Modular (porta 8080)
+mvn -f monolito/pom.xml spring-boot:run
+
+# Testar o fluxo ponta a ponta (Monólito -> cotacoes-service)
+curl -s http://localhost:8080/api/carteiras/1/posicao</pre>
+
+</body>
+</html>
